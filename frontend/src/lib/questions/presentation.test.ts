@@ -1,4 +1,10 @@
-import { formatRelativeTime, formatTopicCardTime } from './presentation';
+import {
+  chatDateKey,
+  formatChatTime,
+  formatDateTime,
+  formatRelativeTime,
+  formatTopicCardTime,
+} from './presentation';
 
 describe('question presentation', () => {
   it('uses a compact live-room timestamp for today and a date for older topics', () => {
@@ -25,5 +31,28 @@ describe('formatRelativeTime', () => {
     expect(formatRelativeTime('2026-10-16T05:00:00.000Z', now)).toBe(
       '10월 16일',
     );
+  });
+});
+
+describe('room time zones', () => {
+  // 22:30 in Seoul is 14:30 in Berlin during German winter time.
+  const value = '2026-12-01T13:30:00.000Z';
+
+  it('formats times in the given zone and defaults to Korean time', () => {
+    expect(formatChatTime(value)).toBe('오후 10:30');
+    expect(formatChatTime(value, 'ko', 'Europe/Berlin')).toBe('오후 02:30');
+    expect(formatDateTime(value, 'en', 'Europe/Berlin')).toBe(
+      'Dec 1, 02:30 PM',
+    );
+  });
+
+  it('keys calendar days by the given zone', () => {
+    const lateEvening = '2026-12-01T16:00:00.000Z';
+    expect(chatDateKey(lateEvening)).toBe('2026-12-02');
+    expect(chatDateKey(lateEvening, 'Europe/Berlin')).toBe('2026-12-01');
+  });
+
+  it('falls back to Korean time for an unknown zone name', () => {
+    expect(formatChatTime(value, 'ko', 'Not/AZone')).toBe('오후 10:30');
   });
 });

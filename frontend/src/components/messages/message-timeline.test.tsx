@@ -101,6 +101,7 @@ describe('MessageTimeline live follow behavior', () => {
   it('opens at the newest message and follows live messages from the bottom', () => {
     const view = render(
       <MessageTimeline
+        timeZone="Asia/Seoul"
         roomSlug="jeju"
         currentUserId="current-user"
         onPromote={jest.fn()}
@@ -119,6 +120,7 @@ describe('MessageTimeline live follow behavior', () => {
     messages = [...messages, message('two', 1)];
     view.rerender(
       <MessageTimeline
+        timeZone="Asia/Seoul"
         roomSlug="jeju"
         currentUserId="current-user"
         onPromote={jest.fn()}
@@ -134,6 +136,7 @@ describe('MessageTimeline live follow behavior', () => {
   it('preserves history position and accumulates a new-message shortcut', () => {
     const view = render(
       <MessageTimeline
+        timeZone="Asia/Seoul"
         roomSlug="jeju"
         currentUserId="current-user"
         onPromote={jest.fn()}
@@ -151,6 +154,7 @@ describe('MessageTimeline live follow behavior', () => {
     messages = [...messages, message('two', 1)];
     view.rerender(
       <MessageTimeline
+        timeZone="Asia/Seoul"
         roomSlug="jeju"
         currentUserId="current-user"
         onPromote={jest.fn()}
@@ -159,6 +163,7 @@ describe('MessageTimeline live follow behavior', () => {
     messages = [...messages, message('three', 2)];
     view.rerender(
       <MessageTimeline
+        timeZone="Asia/Seoul"
         roomSlug="jeju"
         currentUserId="current-user"
         onPromote={jest.fn()}
@@ -178,6 +183,7 @@ describe('MessageTimeline live follow behavior', () => {
   it('clears the shortcut when the reader scrolls back to the bottom', () => {
     const view = render(
       <MessageTimeline
+        timeZone="Asia/Seoul"
         roomSlug="jeju"
         currentUserId="current-user"
         onPromote={jest.fn()}
@@ -193,6 +199,7 @@ describe('MessageTimeline live follow behavior', () => {
     messages = [...messages, message('two', 1)];
     view.rerender(
       <MessageTimeline
+        timeZone="Asia/Seoul"
         roomSlug="jeju"
         currentUserId="current-user"
         onPromote={jest.fn()}
@@ -212,6 +219,7 @@ describe('MessageTimeline live follow behavior', () => {
   it('follows viewport resizes only while the reader is at the latest message', () => {
     render(
       <MessageTimeline
+        timeZone="Asia/Seoul"
         roomSlug="jeju"
         currentUserId="current-user"
         onPromote={jest.fn()}
@@ -263,6 +271,7 @@ describe('MessageTimeline fetch errors', () => {
   function renderTimeline(): ReturnType<typeof render> {
     return render(
       <MessageTimeline
+        timeZone="Asia/Seoul"
         roomSlug="jeju"
         currentUserId="current-user"
         onPromote={jest.fn()}
@@ -345,6 +354,7 @@ describe('MessageTimeline fetch errors', () => {
     );
     view.rerender(
       <MessageTimeline
+        timeZone="Asia/Seoul"
         roomSlug="jeju"
         currentUserId="current-user"
         onPromote={jest.fn()}
@@ -396,6 +406,7 @@ describe('MessageTimeline fetch errors', () => {
     );
     view.rerender(
       <MessageTimeline
+        timeZone="Asia/Seoul"
         roomSlug="jeju"
         currentUserId="current-user"
         onPromote={jest.fn()}
@@ -408,5 +419,77 @@ describe('MessageTimeline fetch errors', () => {
       screen.getByRole('button', { name: '이전 대화 불러오는 중' }),
     ).toBeDisabled();
     expect(scrollTo).not.toHaveBeenCalled();
+  });
+});
+
+describe('MessageTimeline room time zone', () => {
+  function at(id: string, timestamp: string): ChatMessage {
+    return { ...message(id, 0), createdAt: timestamp, updatedAt: timestamp };
+  }
+
+  // 14:00Z and 16:00Z on 1 Dec are 15:00 and 17:00 in Berlin (same day)
+  // but 23:00 on 1 Dec and 01:00 on 2 Dec in Seoul.
+  const messages = [
+    at('one', '2026-12-01T14:00:00.000Z'),
+    at('two', '2026-12-01T16:00:00.000Z'),
+  ];
+
+  beforeEach(() => {
+    Object.defineProperty(HTMLElement.prototype, 'scrollTo', {
+      configurable: true,
+      value: jest.fn(),
+    });
+    jest
+      .spyOn(window, 'requestAnimationFrame')
+      .mockImplementation((callback) => {
+        callback(0);
+        return 1;
+      });
+    jest.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {});
+    mockUseMessages.mockReturnValue({
+      isPending: false,
+      isError: false,
+      isFetching: false,
+      isRefetchError: false,
+      isFetchNextPageError: false,
+      data: { messages },
+      hasNextPage: false,
+      isFetchingNextPage: false,
+      fetchNextPage: jest.fn(),
+      refetch: jest.fn(),
+    });
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  function renderIn(timeZone: string): void {
+    render(
+      <MessageTimeline
+        roomSlug="marburg"
+        timeZone={timeZone}
+        currentUserId="current-user"
+        onPromote={jest.fn()}
+      />,
+    );
+  }
+
+  it('dates and times messages in the room destination zone', () => {
+    renderIn('Europe/Berlin');
+
+    expect(screen.getByText(/12월 1일/)).toBeInTheDocument();
+    expect(screen.queryByText(/12월 2일/)).not.toBeInTheDocument();
+    expect(screen.getByText('오후 03:00')).toBeInTheDocument();
+    expect(screen.getByText('오후 05:00')).toBeInTheDocument();
+  });
+
+  it('keeps Korean dates for a Korean room', () => {
+    renderIn('Asia/Seoul');
+
+    expect(screen.getByText(/12월 1일/)).toBeInTheDocument();
+    expect(screen.getByText(/12월 2일/)).toBeInTheDocument();
+    expect(screen.getByText('오후 11:00')).toBeInTheDocument();
+    expect(screen.getByText('오전 01:00')).toBeInTheDocument();
   });
 });

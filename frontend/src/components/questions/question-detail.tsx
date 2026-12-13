@@ -207,11 +207,19 @@ export function QuestionDetailView({
               </span>
               <span className={styles.time}>
                 <time dateTime={question.createdAt}>
-                  {formatDateTime(question.createdAt, locale)}
+                  {formatDateTime(
+                    question.createdAt,
+                    locale,
+                    room.destination.timezone,
+                  )}
                 </time>{' '}
                 · {t.closesBefore}
                 <time dateTime={question.expiresAt}>
-                  {formatDateTime(question.expiresAt, locale)}
+                  {formatDateTime(
+                    question.expiresAt,
+                    locale,
+                    room.destination.timezone,
+                  )}
                 </time>
                 {t.closesAfter}
               </span>
@@ -246,7 +254,10 @@ export function QuestionDetailView({
         </footer>
       </Card>
 
-      <LiveStatusBoard question={question} />
+      <LiveStatusBoard
+        question={question}
+        timeZone={room.destination.timezone}
+      />
 
       {question.status === 'RESOLVED' && (
         <div className={styles.resolved} role="status">
@@ -262,7 +273,13 @@ export function QuestionDetailView({
             <p>
               {question.resolvedAt === null
                 ? t.resolvedDefault
-                : t.resolvedAt(formatDateTime(question.resolvedAt, locale))}
+                : t.resolvedAt(
+                    formatDateTime(
+                      question.resolvedAt,
+                      locale,
+                      room.destination.timezone,
+                    ),
+                  )}
             </p>
           </div>
         </div>
@@ -292,6 +309,7 @@ export function QuestionDetailView({
                 answer={answer}
                 accepted={question.acceptedAnswerId === answer.id}
                 currentUserId={currentUserId}
+                timeZone={room.destination.timezone}
               />
             ))}
           </div>

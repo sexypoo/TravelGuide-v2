@@ -48,7 +48,12 @@ const liveSummary: LiveSummary = {
 
 describe('LiveStatusBoard', () => {
   it('leads with the wait headline and does not repeat it as a fact', () => {
-    render(<LiveStatusBoard question={questionWith(liveSummary)} />);
+    render(
+      <LiveStatusBoard
+        timeZone="Asia/Seoul"
+        question={questionWith(liveSummary)}
+      />,
+    );
 
     expect(
       screen.getByRole('region', { name: '대기 10~20분' }),
@@ -60,7 +65,12 @@ describe('LiveStatusBoard', () => {
   });
 
   it('keeps the headline and agreement line without the server sentence', () => {
-    render(<LiveStatusBoard question={questionWith(liveSummary)} />);
+    render(
+      <LiveStatusBoard
+        timeZone="Asia/Seoul"
+        question={questionWith(liveSummary)}
+      />,
+    );
 
     expect(
       screen.getByRole('heading', { name: '대기 10~20분' }),
@@ -76,6 +86,7 @@ describe('LiveStatusBoard', () => {
   it('marks stale information and lists the unknown wait', () => {
     render(
       <LiveStatusBoard
+        timeZone="Asia/Seoul"
         question={questionWith({
           ...liveSummary,
           freshness: 'STALE',
@@ -96,7 +107,7 @@ describe('LiveStatusBoard', () => {
 
   it('renders nothing without a field summary', () => {
     const { container } = render(
-      <LiveStatusBoard question={questionWith(null)} />,
+      <LiveStatusBoard timeZone="Asia/Seoul" question={questionWith(null)} />,
     );
     expect(container).toBeEmptyDOMElement();
   });

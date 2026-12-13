@@ -32,7 +32,12 @@ const message: ChatMessage = {
 describe('MessageCard topic handoff', () => {
   it('marks a plain message as a text bubble without changing its copy', () => {
     const { container } = render(
-      <MessageCard message={message} own={false} onPromote={jest.fn()} />,
+      <MessageCard
+        timeZone="Asia/Seoul"
+        message={message}
+        own={false}
+        onPromote={jest.fn()}
+      />,
     );
 
     expect(container.querySelector('.bubble')).toHaveTextContent(
@@ -43,7 +48,12 @@ describe('MessageCard topic handoff', () => {
   it('lets only an eligible own message start promotion', () => {
     const onPromote = jest.fn();
     const { rerender } = render(
-      <MessageCard message={message} own onPromote={onPromote} />,
+      <MessageCard
+        timeZone="Asia/Seoul"
+        message={message}
+        own
+        onPromote={onPromote}
+      />,
     );
     fireEvent.click(
       screen.getByRole('button', { name: '이 메시지를 토픽으로 만들기' }),
@@ -51,7 +61,12 @@ describe('MessageCard topic handoff', () => {
     expect(onPromote).toHaveBeenCalledWith(message);
 
     rerender(
-      <MessageCard message={message} own={false} onPromote={onPromote} />,
+      <MessageCard
+        timeZone="Asia/Seoul"
+        message={message}
+        own={false}
+        onPromote={onPromote}
+      />,
     );
     expect(
       screen.queryByRole('button', { name: '이 메시지를 토픽으로 만들기' }),
@@ -61,6 +76,7 @@ describe('MessageCard topic handoff', () => {
   it('links an already promoted message to its topic', () => {
     render(
       <MessageCard
+        timeZone="Asia/Seoul"
         message={{ ...message, topicId: 'topic-1' }}
         own
         onPromote={jest.fn()}
@@ -74,6 +90,7 @@ describe('MessageCard topic handoff', () => {
   it('shows a shared topic as a concise status card', () => {
     const { container } = render(
       <MessageCard
+        timeZone="Asia/Seoul"
         message={{
           ...message,
           type: 'TOPIC_SHARE',
@@ -113,6 +130,7 @@ describe('MessageCard topic handoff', () => {
   it('shows a notice instead of the text of an unavailable shared topic', () => {
     const { container } = render(
       <MessageCard
+        timeZone="Asia/Seoul"
         message={{
           ...message,
           type: 'TOPIC_SHARE',
@@ -135,6 +153,7 @@ describe('MessageCard topic handoff', () => {
   it('presents shared places as a clear place ticket', () => {
     const { container } = render(
       <MessageCard
+        timeZone="Asia/Seoul"
         message={{
           ...message,
           type: 'PLACE',
@@ -182,13 +201,19 @@ describe('MessageCard topic handoff', () => {
       },
     };
     const { container, rerender } = render(
-      <MessageCard message={placeMessage} own onPromote={jest.fn()} />,
+      <MessageCard
+        timeZone="Asia/Seoul"
+        message={placeMessage}
+        own
+        onPromote={jest.fn()}
+      />,
     );
     expect(screen.getByText('동백식당')).toBeInTheDocument();
     expect(container.querySelector('.attachmentNote')).toBeNull();
 
     rerender(
       <MessageCard
+        timeZone="Asia/Seoul"
         message={{ ...placeMessage, content: '고등어구이가 좋아요.' }}
         own
         onPromote={jest.fn()}
@@ -211,12 +236,18 @@ describe('MessageCard topic handoff', () => {
       },
     };
     const { container, rerender } = render(
-      <MessageCard message={imageMessage} own onPromote={jest.fn()} />,
+      <MessageCard
+        timeZone="Asia/Seoul"
+        message={imageMessage}
+        own
+        onPromote={jest.fn()}
+      />,
     );
     expect(container.querySelector('.image p')).toBeNull();
 
     rerender(
       <MessageCard
+        timeZone="Asia/Seoul"
         message={{ ...imageMessage, content: '오늘 협재 바다예요.' }}
         own
         onPromote={jest.fn()}
@@ -233,6 +264,7 @@ describe('MessageCard in English', () => {
     const { container, rerender } = render(
       <I18nProvider locale="en">
         <MessageCard
+          timeZone="Asia/Seoul"
           message={{
             ...message,
             type: 'IMAGE',
@@ -253,6 +285,7 @@ describe('MessageCard in English', () => {
     rerender(
       <I18nProvider locale="en">
         <MessageCard
+          timeZone="Asia/Seoul"
           message={{
             ...message,
             type: 'PLACE',
@@ -278,6 +311,7 @@ describe('MessageCard in English', () => {
     const { container } = render(
       <I18nProvider locale="en">
         <MessageCard
+          timeZone="Asia/Seoul"
           message={{
             ...message,
             type: 'TOPIC_SHARE',
@@ -299,7 +333,12 @@ describe('MessageCard in English', () => {
   it('shows chat and report copy in English', () => {
     const { rerender } = render(
       <I18nProvider locale="en">
-        <MessageCard message={message} own onPromote={jest.fn()} />
+        <MessageCard
+          timeZone="Asia/Seoul"
+          message={message}
+          own
+          onPromote={jest.fn()}
+        />
       </I18nProvider>,
     );
     expect(screen.getByText('Me')).toBeInTheDocument();
@@ -310,6 +349,7 @@ describe('MessageCard in English', () => {
     rerender(
       <I18nProvider locale="en">
         <MessageCard
+          timeZone="Asia/Seoul"
           message={{
             ...message,
             removed: true,
@@ -326,7 +366,12 @@ describe('MessageCard in English', () => {
 
     rerender(
       <I18nProvider locale="en">
-        <MessageCard message={message} own={false} onPromote={jest.fn()} />
+        <MessageCard
+          timeZone="Asia/Seoul"
+          message={message}
+          own={false}
+          onPromote={jest.fn()}
+        />
       </I18nProvider>,
     );
     fireEvent.click(screen.getByRole('button', { name: 'Report' }));

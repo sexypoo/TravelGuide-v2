@@ -77,7 +77,7 @@ describe('topics in English', () => {
   it('renders the live status board in English', () => {
     const { container } = render(
       <I18nProvider locale="en">
-        <LiveStatusBoard question={question} />
+        <LiveStatusBoard timeZone="Asia/Seoul" question={question} />
       </I18nProvider>,
     );
 

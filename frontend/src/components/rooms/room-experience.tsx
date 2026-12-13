@@ -147,6 +147,7 @@ export function RoomExperience({
           )}
           <MessageTimeline
             roomSlug={room.slug}
+            timeZone={room.destination.timezone}
             currentUserId={currentUserId}
             onPromote={promoteMessage}
           />
