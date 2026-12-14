@@ -12,10 +12,13 @@ import styles from './messages.module.css';
 export function MessageCard({
   message,
   own,
+  timeZone,
   onPromote,
 }: {
   message: ChatMessage;
   own: boolean;
+  /** The room destination's IANA time zone. */
+  timeZone: string;
   onPromote: (message: ChatMessage) => void;
 }): React.JSX.Element {
   const t = useMessages().chat.card;
@@ -59,7 +62,7 @@ export function MessageCard({
             {participantBadgeLabel(message.author.badge, locale)}
           </span>
           <time dateTime={message.createdAt}>
-            {formatChatTime(message.createdAt, locale)}
+            {formatChatTime(message.createdAt, locale, timeZone)}
           </time>
         </header>
         {message.removed ? (

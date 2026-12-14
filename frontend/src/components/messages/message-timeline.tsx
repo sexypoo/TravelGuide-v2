@@ -5,19 +5,10 @@ import { AppIcon } from '@/components/common';
 import { Button, Notice } from '@/components/ui';
 import styles from './messages.module.css';
 import type { ChatMessage } from '@/lib/api/messages';
-import { formatChatDate } from '@/lib/questions/presentation';
+import { chatDateKey, formatChatDate } from '@/lib/questions/presentation';
 import { useMessages } from '@/lib/query/use-messages';
 import { MessageCard } from './message-card';
 import { useLocale, useMessages as useDictionary } from '@/i18n/client';
-
-function dateKey(value: string): string {
-  return new Intl.DateTimeFormat('en-CA', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    timeZone: 'Asia/Seoul',
-  }).format(new Date(value));
-}
 
 const BOTTOM_THRESHOLD_PX = 80;
 const EMPTY_MESSAGES: ChatMessage[] = [];
@@ -41,10 +32,13 @@ function scrollBehavior(): ScrollBehavior {
 
 export function MessageTimeline({
   roomSlug,
+  timeZone,
   currentUserId,
   onPromote,
 }: {
   roomSlug: string;
+  /** The room destination's IANA time zone, e.g. Europe/Berlin. */
+  timeZone: string;
   currentUserId: string;
   onPromote: (message: ChatMessage) => void;
 }): React.JSX.Element {
@@ -215,17 +209,21 @@ export function MessageTimeline({
               const previous = messages[index - 1];
               const showDate =
                 previous === undefined ||
-                dateKey(previous.createdAt) !== dateKey(message.createdAt);
+                chatDateKey(previous.createdAt, timeZone) !==
+                  chatDateKey(message.createdAt, timeZone);
               return (
                 <div key={message.id}>
                   {showDate && (
                     <div className={styles.dateDivider}>
-                      <span>{formatChatDate(message.createdAt, locale)}</span>
+                      <span>
+                        {formatChatDate(message.createdAt, locale, timeZone)}
+                      </span>
                     </div>
                   )}
                   <MessageCard
                     message={message}
                     own={message.author.id === currentUserId}
+                    timeZone={timeZone}
                     onPromote={onPromote}
                   />
                 </div>

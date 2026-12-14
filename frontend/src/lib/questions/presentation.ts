@@ -73,13 +73,49 @@ const intlLocale: Readonly<Record<Locale, string>> = {
   en: 'en-US',
 };
 
-export function formatDateTime(value: string, locale: Locale = 'ko'): string {
+/** Times outside a room (community, profiles) stay in Korean time. */
+export const DEFAULT_TIME_ZONE = 'Asia/Seoul';
+
+/**
+ * Room screens show times in the destination's own zone (#96). An unknown
+ * zone name would make Intl throw, so fall back to Korean time instead.
+ */
+export function resolveTimeZone(timeZone: string | undefined): string {
+  if (timeZone === undefined || timeZone.length === 0) {
+    return DEFAULT_TIME_ZONE;
+  }
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone });
+    return timeZone;
+  } catch {
+    return DEFAULT_TIME_ZONE;
+  }
+}
+
+export function formatDateTime(
+  value: string,
+  locale: Locale = 'ko',
+  timeZone: string = DEFAULT_TIME_ZONE,
+): string {
   return new Intl.DateTimeFormat(intlLocale[locale], {
     month: 'short',
     day: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
-    timeZone: 'Asia/Seoul',
+    timeZone: resolveTimeZone(timeZone),
+  }).format(new Date(value));
+}
+
+/** A calendar-day key (YYYY-MM-DD) in the given zone, for date dividers. */
+export function chatDateKey(
+  value: string,
+  timeZone: string = DEFAULT_TIME_ZONE,
+): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    timeZone: resolveTimeZone(timeZone),
   }).format(new Date(value));
 }
 
@@ -132,20 +168,28 @@ export function formatRelativeTime(
   }).format(new Date(value));
 }
 
-export function formatChatTime(value: string, locale: Locale = 'ko'): string {
+export function formatChatTime(
+  value: string,
+  locale: Locale = 'ko',
+  timeZone: string = DEFAULT_TIME_ZONE,
+): string {
   return new Intl.DateTimeFormat(intlLocale[locale], {
     hour: '2-digit',
     minute: '2-digit',
-    timeZone: 'Asia/Seoul',
+    timeZone: resolveTimeZone(timeZone),
   }).format(new Date(value));
 }
 
-export function formatChatDate(value: string, locale: Locale = 'ko'): string {
+export function formatChatDate(
+  value: string,
+  locale: Locale = 'ko',
+  timeZone: string = DEFAULT_TIME_ZONE,
+): string {
   return new Intl.DateTimeFormat(intlLocale[locale], {
     month: 'long',
     day: 'numeric',
     weekday: 'short',
-    timeZone: 'Asia/Seoul',
+    timeZone: resolveTimeZone(timeZone),
   }).format(new Date(value));
 }
 

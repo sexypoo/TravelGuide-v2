@@ -25,10 +25,13 @@ export function AnswerCard({
   answer,
   accepted,
   currentUserId,
+  timeZone,
 }: {
   answer: Answer;
   accepted: boolean;
   currentUserId: string;
+  /** The room destination's IANA time zone. */
+  timeZone: string;
 }): React.JSX.Element {
   const messages = useMessages();
   const locale = useLocale();
@@ -72,7 +75,7 @@ export function AnswerCard({
               </span>
               <span className={styles.sub}>
                 <time dateTime={answer.createdAt}>
-                  {formatDateTime(answer.createdAt, locale)}
+                  {formatDateTime(answer.createdAt, locale, timeZone)}
                 </time>
                 <span aria-hidden="true">·</span>
                 <span>
@@ -118,7 +121,7 @@ export function AnswerCard({
           )}
           <time dateTime={answer.observation.observedAt}>
             {messages.topics.shared.checkedAt(
-              formatDateTime(answer.observation.observedAt, locale),
+              formatDateTime(answer.observation.observedAt, locale, timeZone),
             )}
           </time>
         </div>

@@ -26,6 +26,7 @@ describe('AnswerCard', () => {
   it('renders content as text and protects the official source tab', () => {
     const { container } = render(
       <AnswerCard
+        timeZone="Asia/Seoul"
         answer={answer}
         accepted={false}
         currentUserId="traveler-1"
@@ -45,7 +46,14 @@ describe('AnswerCard', () => {
   });
 
   it('marks an accepted answer and offers reporting only to another user', () => {
-    render(<AnswerCard answer={answer} accepted currentUserId="traveler-1" />);
+    render(
+      <AnswerCard
+        timeZone="Asia/Seoul"
+        answer={answer}
+        accepted
+        currentUserId="traveler-1"
+      />,
+    );
     expect(screen.getByText('채택된 답변')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '신고' })).toBeInTheDocument();
   });
@@ -53,6 +61,7 @@ describe('AnswerCard', () => {
   it('labels a verified traveler answer distinctly', () => {
     render(
       <AnswerCard
+        timeZone="Asia/Seoul"
         answer={{
           ...answer,
           author: { ...answer.author, badge: 'VERIFIED_TRAVELER' },
@@ -67,6 +76,7 @@ describe('AnswerCard', () => {
   it('does not link an author after moderation hides the answer', () => {
     render(
       <AnswerCard
+        timeZone="Asia/Seoul"
         answer={{ ...answer, removed: true }}
         accepted={false}
         currentUserId="traveler-1"
@@ -81,6 +91,7 @@ describe('AnswerCard', () => {
   it('drops the photo and field observation the realtime cache keeps on a hidden answer', () => {
     const { container } = render(
       <AnswerCard
+        timeZone="Asia/Seoul"
         answer={{
           ...answer,
           content: '운영 정책에 따라 숨김 처리된 답변입니다.',
@@ -112,6 +123,7 @@ describe('AnswerCard', () => {
   it('shows the photo and field observation on a visible answer', () => {
     render(
       <AnswerCard
+        timeZone="Asia/Seoul"
         answer={{
           ...answer,
           image: {

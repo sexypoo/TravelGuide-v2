@@ -5,8 +5,11 @@ import styles from './live-status-board.module.css';
 
 export function LiveStatusBoard({
   question,
+  timeZone,
 }: {
   question: QuestionDetail;
+  /** The room destination's IANA time zone. */
+  timeZone: string;
 }): React.JSX.Element | null {
   const messages = useMessages();
   const locale = useLocale();
@@ -28,7 +31,7 @@ export function LiveStatusBoard({
         <span className={styles.dot} aria-hidden="true" />
         {stale ? t.stale : t.live} ·{' '}
         {messages.topics.shared.checkedAt(
-          formatDateTime(summary.lastObservedAt, locale),
+          formatDateTime(summary.lastObservedAt, locale, timeZone),
         )}
       </div>
       <h2 id="live-status-title" className={styles.headline}>
@@ -68,7 +71,9 @@ export function LiveStatusBoard({
         </div>
         <div>
           <dt>{t.recheck}</dt>
-          <dd>{formatDateTime(summary.recommendedRecheckAt, locale)}</dd>
+          <dd>
+            {formatDateTime(summary.recommendedRecheckAt, locale, timeZone)}
+          </dd>
         </div>
       </dl>
     </section>
