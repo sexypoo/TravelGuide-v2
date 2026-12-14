@@ -215,6 +215,7 @@ export function RoomExperience({
           <QuestionFeed
             roomSlug={room.slug}
             status={status}
+            timeZone={room.destination.timezone}
             canShare={room.access.canChat}
           />
         </aside>

@@ -147,11 +147,12 @@ export function formatTopicCardTime(
   }).format(createdAt);
 }
 
-/** "방금", "12분 전", "3시간 전" (or English), then a short date. */
+/** "방금", "12분 전", "3시간 전" (or English), then a short date in `timeZone`. */
 export function formatRelativeTime(
   value: string,
   reference = new Date(),
   locale: Locale = 'ko',
+  timeZone: string = DEFAULT_TIME_ZONE,
 ): string {
   const minutes = Math.floor(
     (reference.getTime() - new Date(value).getTime()) / 60_000,
@@ -164,7 +165,7 @@ export function formatRelativeTime(
   return new Intl.DateTimeFormat(intlLocale[locale], {
     month: 'short',
     day: 'numeric',
-    timeZone: 'Asia/Seoul',
+    timeZone: resolveTimeZone(timeZone),
   }).format(new Date(value));
 }
 

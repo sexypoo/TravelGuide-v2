@@ -33,7 +33,7 @@ const question: Question = {
 
 describe('QuestionCard topic evidence', () => {
   it('renders a protected topic image as subordinate evidence', () => {
-    render(<QuestionCard question={question} />);
+    render(<QuestionCard question={question} timeZone="Asia/Seoul" />);
     expect(
       screen.getByRole('img', { name: '제주공항 토픽 첨부 사진' }),
     ).toHaveAttribute('src', question.image?.url);
@@ -44,5 +44,35 @@ describe('QuestionCard topic evidence', () => {
     expect(screen.getByText('대기 현황').parentElement).toHaveTextContent(
       '대기 현황진행 중',
     );
+  });
+});
+
+describe('QuestionCard time zone', () => {
+  beforeEach(() => {
+    jest.useFakeTimers({ now: new Date('2026-12-14T12:00:00.000Z') });
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  // 18:00 on Dec 12 in Berlin is 02:00 on Dec 13 in Seoul.
+  const older: Question = {
+    ...question,
+    createdAt: '2026-12-12T17:00:00.000Z',
+  };
+
+  it("dates an older topic in the room's destination time zone", () => {
+    render(<QuestionCard question={older} timeZone="Europe/Berlin" />);
+    expect(screen.getByText('12월 12일')).toHaveAttribute(
+      'datetime',
+      older.createdAt,
+    );
+    expect(screen.queryByText('12월 13일')).not.toBeInTheDocument();
+  });
+
+  it('keeps Korean dates for a Seoul room', () => {
+    render(<QuestionCard question={older} timeZone="Asia/Seoul" />);
+    expect(screen.getByText('12월 13일')).toBeInTheDocument();
   });
 });
