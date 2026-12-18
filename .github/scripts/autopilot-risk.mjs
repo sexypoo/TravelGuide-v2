@@ -14,6 +14,9 @@ export const MAX_CHANGED_LINES = 500;
 const LOW_RISK_PREFIXES = [
   "frontend/src/app/",
   "frontend/src/components/",
+  // UI copy dictionaries (ADR-054). Every screen change touches these.
+  "frontend/src/i18n/messages/ko/",
+  "frontend/src/i18n/messages/en/",
   "frontend/public/",
   "frontend/e2e/",
   "docs/",
@@ -26,6 +29,8 @@ const ALWAYS_HIGH_RISK = [
   /^docs\/(PRODUCT|MVP_FUNCTIONAL_SPEC|ACCEPTANCE_TESTS|ARCHITECTURE)\.md$/,
   // Sign-in, recovery, and account deletion screens are security-sensitive.
   /^frontend\/src\/app\/(auth|account-deletion)\//,
+  // Their copy too, and legal text (terms, privacy), are the owner's.
+  /^frontend\/src\/i18n\/messages\/(ko|en)\/(auth|legal)\.ts$/,
   // Shared design system pieces change every screen at once (ADR-050).
   /^frontend\/src\/components\/(ui|app)\//,
   /(^|\/)route\.tsx?$/,
