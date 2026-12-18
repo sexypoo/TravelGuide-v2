@@ -15,10 +15,12 @@ import styles from './question-feed.module.css';
 export function QuestionFeed({
   roomSlug,
   status,
+  timeZone,
   canShare = false,
 }: {
   roomSlug: string;
   status: QuestionListStatus;
+  timeZone: string;
   canShare?: boolean;
 }): React.JSX.Element {
   const messages = useMessages();
@@ -139,6 +141,7 @@ export function QuestionFeed({
           <QuestionCard
             key={question.id}
             question={question}
+            timeZone={timeZone}
             roomSlug={roomSlug}
             canShare={canShare}
           />

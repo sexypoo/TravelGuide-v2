@@ -56,7 +56,7 @@ describe('topics in English', () => {
   it('renders a topic card without Korean or raw enum values', () => {
     const { container } = render(
       <I18nProvider locale="en">
-        <QuestionCard question={question} />
+        <QuestionCard question={question} timeZone="Asia/Seoul" />
       </I18nProvider>,
     );
 

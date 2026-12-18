@@ -8,10 +8,13 @@ import styles from './question-card.module.css';
 
 export function QuestionCard({
   question,
+  timeZone,
   roomSlug,
   canShare = false,
 }: {
   question: Question;
+  /** IANA zone of the room's destination; dates older than a day use it. */
+  timeZone: string;
   roomSlug?: string;
   canShare?: boolean;
 }): React.JSX.Element {
@@ -67,7 +70,12 @@ export function QuestionCard({
             {t.topics.card.answers} <strong>{question.answerCount}</strong>
           </span>
           <time dateTime={question.createdAt}>
-            {formatRelativeTime(question.createdAt, undefined, locale)}
+            {formatRelativeTime(
+              question.createdAt,
+              undefined,
+              locale,
+              timeZone,
+            )}
           </time>
           <span
             className={styles.author}

@@ -29,7 +29,9 @@ describe('QuestionFeed', () => {
 
   it('renders loading, error retry, and the resolved empty state', () => {
     jest.mocked(useQuestions).mockReturnValue(queryResult({ isPending: true }));
-    const { rerender } = render(<QuestionFeed roomSlug="jeju" status="OPEN" />);
+    const { rerender } = render(
+      <QuestionFeed roomSlug="jeju" status="OPEN" timeZone="Asia/Seoul" />,
+    );
     expect(screen.getByLabelText('토픽을 불러오는 중')).toBeInTheDocument();
 
     const refetch = jest.fn();
@@ -38,7 +40,9 @@ describe('QuestionFeed', () => {
       .mockReturnValue(
         queryResult({ isError: true, data: undefined, refetch }),
       );
-    rerender(<QuestionFeed roomSlug="jeju" status="OPEN" />);
+    rerender(
+      <QuestionFeed roomSlug="jeju" status="OPEN" timeZone="Asia/Seoul" />,
+    );
     expect(screen.getByRole('alert')).toHaveTextContent(
       '토픽을 불러오지 못했어요',
     );
@@ -46,7 +50,9 @@ describe('QuestionFeed', () => {
     expect(refetch).toHaveBeenCalledTimes(1);
 
     jest.mocked(useQuestions).mockReturnValue(queryResult());
-    rerender(<QuestionFeed roomSlug="jeju" status="RESOLVED" />);
+    rerender(
+      <QuestionFeed roomSlug="jeju" status="RESOLVED" timeZone="Asia/Seoul" />,
+    );
     expect(screen.getByText('아직 해결된 토픽이 없어요')).toBeInTheDocument();
   });
 
@@ -64,7 +70,9 @@ describe('QuestionFeed', () => {
         fetchNextPage,
       }),
     );
-    render(<QuestionFeed roomSlug="jeju" status="OPEN" />);
+    render(
+      <QuestionFeed roomSlug="jeju" status="OPEN" timeZone="Asia/Seoul" />,
+    );
     expect(
       screen.getByText('제주공항 대기 현황을 알려주세요.'),
     ).toBeInTheDocument();
@@ -93,7 +101,9 @@ describe('QuestionFeed', () => {
         ...overrides,
       });
     jest.mocked(useQuestions).mockReturnValue(result());
-    const { rerender } = render(<QuestionFeed roomSlug="jeju" status="OPEN" />);
+    const { rerender } = render(
+      <QuestionFeed roomSlug="jeju" status="OPEN" timeZone="Asia/Seoul" />,
+    );
 
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(
@@ -115,7 +125,9 @@ describe('QuestionFeed', () => {
     expect(useQuestions).toHaveBeenLastCalledWith('jeju', 'OPEN', 'WAITING');
 
     jest.mocked(useQuestions).mockReturnValue(result({ isFetching: true }));
-    rerender(<QuestionFeed roomSlug="jeju" status="OPEN" />);
+    rerender(
+      <QuestionFeed roomSlug="jeju" status="OPEN" timeZone="Asia/Seoul" />,
+    );
     expect(screen.getByRole('button', { name: '불러오는 중' })).toBeDisabled();
   });
 
@@ -123,7 +135,9 @@ describe('QuestionFeed', () => {
     jest
       .mocked(useQuestions)
       .mockReturnValue(queryResult({ isError: true, isRefetchError: true }));
-    render(<QuestionFeed roomSlug="jeju" status="OPEN" />);
+    render(
+      <QuestionFeed roomSlug="jeju" status="OPEN" timeZone="Asia/Seoul" />,
+    );
 
     expect(
       screen.getByText('아직 진행 중인 토픽이 없어요'),
@@ -155,7 +169,9 @@ describe('QuestionFeed', () => {
         ...overrides,
       });
     jest.mocked(useQuestions).mockReturnValue(result());
-    const { rerender } = render(<QuestionFeed roomSlug="jeju" status="OPEN" />);
+    const { rerender } = render(
+      <QuestionFeed roomSlug="jeju" status="OPEN" timeZone="Asia/Seoul" />,
+    );
 
     expect(
       screen.getByText('제주공항 대기 현황을 알려주세요.'),
@@ -175,7 +191,9 @@ describe('QuestionFeed', () => {
     jest
       .mocked(useQuestions)
       .mockReturnValue(result({ isFetchingNextPage: true }));
-    rerender(<QuestionFeed roomSlug="jeju" status="OPEN" />);
+    rerender(
+      <QuestionFeed roomSlug="jeju" status="OPEN" timeZone="Asia/Seoul" />,
+    );
     expect(
       screen.queryByText('토픽을 더 불러오지 못했어요.'),
     ).not.toBeInTheDocument();

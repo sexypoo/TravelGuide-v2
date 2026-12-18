@@ -32,6 +32,51 @@ describe('formatRelativeTime', () => {
       '10월 16일',
     );
   });
+
+  it('dates older times in the given zone and defaults to Korean time', () => {
+    // 18:00 on Dec 12 in Berlin is 02:00 on Dec 13 in Seoul.
+    const value = '2026-12-12T17:00:00.000Z';
+    const later = new Date('2026-12-14T12:00:00.000Z');
+
+    expect(formatRelativeTime(value, later)).toBe('12월 13일');
+    expect(formatRelativeTime(value, later, 'ko', 'Asia/Seoul')).toBe(
+      '12월 13일',
+    );
+    expect(formatRelativeTime(value, later, 'ko', 'Europe/Berlin')).toBe(
+      '12월 12일',
+    );
+    expect(formatRelativeTime(value, later, 'en', 'Europe/Berlin')).toBe(
+      'Dec 12',
+    );
+  });
+
+  it('falls back to Korean time for an unknown zone name', () => {
+    const value = '2026-12-12T17:00:00.000Z';
+    const later = new Date('2026-12-14T12:00:00.000Z');
+
+    expect(formatRelativeTime(value, later, 'ko', 'Not/AZone')).toBe(
+      '12월 13일',
+    );
+  });
+
+  it('keeps relative output within a day regardless of zone', () => {
+    expect(
+      formatRelativeTime(
+        '2026-10-18T02:00:00.000Z',
+        now,
+        'ko',
+        'Europe/Berlin',
+      ),
+    ).toBe('3시간 전');
+    expect(
+      formatRelativeTime(
+        '2026-10-18T04:48:00.000Z',
+        now,
+        'en',
+        'Europe/Berlin',
+      ),
+    ).toBe('12 min ago');
+  });
 });
 
 describe('room time zones', () => {
