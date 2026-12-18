@@ -98,3 +98,28 @@ test("numstat parsing handles binary files and tabs", () => {
     ],
   );
 });
+
+test("ko and en UI copy is low risk, except sign-in and legal copy", () => {
+  assert.equal(
+    classify(
+      files(
+        "frontend/src/components/rooms/room-header.tsx",
+        "frontend/src/i18n/messages/ko/rooms.ts",
+        "frontend/src/i18n/messages/en/rooms.ts",
+      ),
+    ).risk,
+    "low",
+  );
+  for (const path of [
+    "frontend/src/i18n/messages/ko/auth.ts",
+    "frontend/src/i18n/messages/en/auth.ts",
+    "frontend/src/i18n/messages/ko/legal.ts",
+    "frontend/src/i18n/messages/en/legal.ts",
+    "frontend/src/i18n/messages/types.ts",
+    "frontend/src/i18n/messages/index.ts",
+    "frontend/src/i18n/config.ts",
+    "frontend/src/i18n/server.ts",
+  ]) {
+    assert.equal(classify(files(path)).risk, "high", path);
+  }
+});

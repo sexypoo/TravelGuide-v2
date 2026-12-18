@@ -134,9 +134,11 @@ Open the PR against `main`:
 `.github/workflows/autopilot-merge.yml` then decides:
 
 - **Low risk** — every changed file is under `frontend/src/app/`,
-  `frontend/src/components/`, `frontend/public/`, `frontend/e2e/`, `docs/`,
-  or `tasks/`; no sign-in or account deletion screens
-  (`frontend/src/app/auth/`, `frontend/src/app/account-deletion/`), the
+  `frontend/src/components/`, `frontend/src/i18n/messages/{ko,en}/`,
+  `frontend/public/`, `frontend/e2e/`, `docs/`, or `tasks/`; no sign-in or
+  account deletion screens (`frontend/src/app/auth/`,
+  `frontend/src/app/account-deletion/`) or their `auth.ts` and `legal.ts`
+  copy, the
   design system and shell (`frontend/src/components/ui/`, `components/app/`),
   route
   handlers, middleware, env files, agent rules, or source-of-truth docs; at most 20 files and 500 changed lines. Merged
